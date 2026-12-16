@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071522">
+<title>ANATOMY X — Live Biomechanics Lab</title>
+<style>
+:root{--bg:#06111d;--panel:#0c1d2d;--line:#1b4059;--cyan:#43dcff;--muted:#91aebe;--txt:#eaf7ff;--green:#5ce0b4;--warn:#ffc078}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#15354c,#06111d 62%);color:var(--txt);font:14px/1.45 system-ui,Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 20px;border-bottom:1px solid var(--line);background:#06111de8;position:sticky;top:0;z-index:4}
+.logo{font-size:21px;letter-spacing:2px;font-weight:850}.logo b{color:var(--cyan)}.tag{font-size:10px;color:var(--muted);letter-spacing:1.7px}
+.status{font-size:12px;color:var(--green)}main{max-width:1450px;margin:auto;padding:14px;display:grid;grid-template-columns:230px minmax(300px,1fr) 290px;gap:13px}
+.panel,.mainpanel{background:linear-gradient(155deg,#0d2031,#091725);border:1px solid var(--line);border-radius:14px;overflow:hidden}.panel{padding:14px}.panel h3{font-size:11px;letter-spacing:1.4px;color:#a8c9dc;margin:2px 0 10px;text-transform:uppercase}
+.btn,select{border:1px solid #244961;background:#10283b;color:var(--txt);border-radius:9px;padding:10px 11px;cursor:pointer;font:inherit}.btn{width:100%;text-align:left;margin:4px 0}.btn:hover,.btn.active{border-color:var(--cyan);background:#12374d}.btn.primary{background:#0b718f;border-color:#37d9ff;text-align:center;font-weight:700}.btn.danger{border-color:#74414a;background:#321b27}.btn:disabled{opacity:.45;cursor:not-allowed}.btn small{display:block;color:var(--muted);font-size:11px}
+.group{margin-bottom:20px}.stagehead{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;border-bottom:1px solid var(--line)}.stagehead small{color:var(--muted)}
+.tabs{display:flex;gap:7px;padding:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}.tab{padding:7px 11px;border:1px solid var(--line);background:#0a1b29;color:var(--muted);border-radius:8px;cursor:pointer}.tab.active{color:var(--cyan);border-color:var(--cyan)}
+.visuals{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px}.viewbox{position:relative;min-height:300px;background:radial-gradient(ellipse,#13344a,#071522 70%);border:1px solid #163b53;border-radius:10px;overflow:hidden}.viewbox h4{position:absolute;top:8px;left:10px;margin:0;font-size:10px;color:#a9d9ed;letter-spacing:1px;z-index:2}.viewbox canvas{width:100%;height:100%;display:block}.videoWrap{position:relative;width:100%;height:100%;min-height:300px}.videoWrap video,.videoWrap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}#cameraCanvas{pointer-events:none}.threebox{min-height:300px}.threebox canvas{width:100%;height:100%;display:block}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:12px;border-top:1px solid var(--line)}label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}select{width:100%;padding:9px}input[type=range]{width:100%;accent-color:var(--cyan)}
+.metric{padding:10px;border:1px solid #1b3c53;border-radius:9px;background:#091a28;margin:7px 0}.metric strong{font-size:23px;color:var(--cyan);display:block}.metric span{font-size:11px;color:var(--muted)}.readout{display:grid;grid-template-columns:1fr 1fr;gap:7px}.note{font-size:11px;color:var(--warn);background:#2b2117;border:1px solid #5b4429;padding:10px;border-radius:9px;margin-top:12px}.good{color:var(--green)}.muted{color:var(--muted);font-size:12px}.statusline{padding:9px 13px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+#permission{font-size:12px;color:var(--muted);padding:8px 2px}.legend{font-size:11px;color:var(--muted);margin:8px 0}
+footer{text-align:center;color:#6e8ca2;font-size:10px;padding:5px 18px 20px}
+@media(max-width:1000px){main{grid-template-columns:190px 1fr}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.right h3{grid-column:1/-1}}
+@media(max-width:650px){main{display:flex;flex-direction:column;padding:8px}.visuals{grid-template-columns:1fr}.viewbox{min-height:270px}.right{display:block}.controls{grid-template-columns:1fr 1fr}.stagehead{align-items:flex-start;gap:8px;flex-direction:column}header{padding:12px}.tag{display:none}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">ANATOMY <b>X</b></div><div class="tag">LIVE HUMAN MOVEMENT & ANATOMY LAB</div></div><div class="status" id="engineStatus">● READY — CAMERA OFF</div></header>
+<main>
+<aside class="panel">
+ <div class="group"><h3>Live camera</h3>
+  <button class="btn primary" id="startCam">Start live camera</button>
+  <button class="btn danger" id="stopCam" disabled>Stop camera</button>
+  <div id="permission">Camera access requires HTTPS (or localhost) and your permission. Use a modern browser.</div>
+ </div>
+ <div class="group"><h3>Exercise analysis</h3>
+  <select id="exercise"><option value="general">General movement</option><option value="squat">Squat</option><option value="pushup">Push-up</option><option value="curl">Biceps curl</option><option value="lunge">Lunge</option></select>
+  <button class="btn active" id="holoBtn">✧ Hologram: ON</button>
+  <button class="btn" id="mirrorBtn">Mirror camera: ON</button>
+ </div>
+ <div class="group"><h3>Tracked joints</h3>
+  <button class="btn active" data-joint="left">Left side</button>
+  <button class="btn" data-joint="right">Right side</button>
+  <button class="btn" data-joint="both">Both sides</button>
+ </div>
+ <div class="group"><h3>Session</h3>
+  <button class="btn" id="resetBtn">Reset measurements</button>
+  <div class="muted">Processing is performed in your browser. Camera frames are not uploaded by this app.</div>
+ </div>
+</aside>
+<section class="mainpanel">
+ <div class="stagehead"><b>LIVE POSE TRACKING</b><small>Camera landmarks + 3D joint skeleton</small></div>
+ <div class="tabs"><button class="tab active" data-panel="both">Camera + 3D</button><button class="tab" data-panel="camera">Camera only</button><button class="tab" data-panel="three">3D only</button></div>
+ <div class="visuals" id="visuals">
+  <div class="viewbox" id="camBox"><h4>LIVE CAMERA / POSE OVERLAY</h4><div class="videoWrap"><video id="video" playsinline muted></video><canvas id="cameraCanvas"></canvas></div></div>
+  <div class="viewbox threebox" id="threeBox"><h4>3D HOLOGRAPHIC SKELETON</h4><div id="threeMount" style="height:100%;min-height:300px"></div></div>
+ </div>
+ <div class="controls">
+  <div><label>Tracking confidence</label><div class="metric"><strong id="confidence">—</strong><span>Pose landmark visibility</span></div></div>
+  <div><label>Movement phase</label><div class="metric"><strong id="phase">Waiting</strong><span>Exercise phase estimate</span></div></div>
+  <div><label>Repetition counter</label><div class="metric"><strong id="reps">0</strong><span>Basic movement counter (if supported)</span></div></div>
+ </div>
+ <div class="statusline" id="liveStatus">Start the camera to begin live tracking.</div>
+</section>
+<aside class="panel right">
+ <h3>Joint angle measurements</h3>
+ <div class="metric"><strong id="elbow">—°</strong><span>Elbow angle · selected side</span></div>
+ <div class="metric"><strong id="shoulder">—°</strong><span>Shoulder angle</span></div>
+ <div class="metric"><strong id="hip">—°</strong><span>Hip angle</span></div>
+ <div class="metric"><strong id="knee">—°</strong><span>Knee angle</span></div>
+ <h3 style="margin-top:18px">Movement notes</h3>
+ <p class="muted" id="movementNote">No pose detected yet. Stand far enough from the camera for your full body to fit in frame.</p>
+ <div class="note"><b>Scientific boundary:</b> These are camera-derived pose/joint-angle estimates, not measured muscle activation, muscle force, joint loading, or tissue stress. Do not use them for diagnosis or injury decisions.</div>
+ <div class="legend">3D landmark tracking is an estimated visualization. Accuracy depends on camera angle, lighting, clothing, occlusion and calibration.</div>
+</aside>
+</main>
+<footer>ANATOMY X Live prototype · Educational movement analysis · Not a medical device</footer>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { FilesetResolver, PoseLandmarker } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+
+const $=id=>document.getElementById(id);
+const video=$('video'), canvas=$('cameraCanvas'), ctx=canvas.getContext('2d');
+let stream=null, landmarker=null, running=false, lastVideoTime=-1, selectedSide='left', holo=true, mirror=true, panel='both', reps=0, lastSquatState='up', lastCurlState='down';
+const connections=PoseLandmarker.POSE_CONNECTIONS;
+const names={11:'L shoulder',12:'R shoulder',13:'L elbow',14:'R elbow',15:'L wrist',16:'R wrist',23:'L hip',24:'R hip',25:'L knee',26:'R knee',27:'L ankle',28:'R ankle'};
+const scene=new THREE.Scene();scene.background=null;
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,0,7);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize($('threeMount').clientWidth,300);renderer.setClearColor(0x061522,0.0);$('threeMount').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9deaff,0x173047,2.2));
+const light=new THREE.PointLight(0x27cfff,20,20);light.position.set(-2,3,5);scene.add(light);
+const group=new THREE.Group();scene.add(group);
+const pointGeo=new THREE.SphereGeometry(.055,12,10);
+const pointMat=new THREE.MeshBasicMaterial({color:0x55e6ff});
+const points=Array.from({length:33},()=>{let m=new THREE.Mesh(pointGeo,pointMat.clone());group.add(m);return m;});
+const lineMat=new THREE.LineBasicMaterial({color:0x35dfff,transparent:true,opacity:.9});
+let bones=[];
+function resize3d(){const w=$('threeMount').clientWidth,h=$('threeMount').clientHeight||300;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+new ResizeObserver(resize3d).observe($('threeMount'));
+function angle(a,b,c){if(!a||!b||!c)return null;const v1=new THREE.Vector3(a.x-b.x,a.y-b.y,a.z-b.z),v2=new THREE.Vector3(c.x-b.x,c.y-b.y,c.z-b.z);if(v1.length()<1e-5||v2.length()<1e-5)return null;return Math.round(THREE.MathUtils.radToDeg(v1.angleTo(v2)));}
+function landmarkAngle(l,a,b,c){return angle(l[a],l[b],l[c]);}
+function valid(l,i){return l[i]&&((l[i].visibility??1)>.45);}
+function drawPose(l){const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;canvas.width=w;canvas.height=h;ctx.clearRect(0,0,w,h);
+ ctx.lineWidth=Math.max(2,w/360);ctx.strokeStyle='#43e4ff';ctx.shadowColor='#22cfff';ctx.shadowBlur=9;
+ for(const [a,b] of connections){if(!valid(l,a)||!valid(l,b))continue;ctx.beginPath();ctx.moveTo(l[a].x*w,l[a].y*h);ctx.lineTo(l[b].x*w,l[b].y*h);ctx.stroke();}
+ ctx.shadowBlur=0;for(let i=0;i<l.length;i++){if(!valid(l,i))continue;ctx.beginPath();ctx.arc(l[i].x*w,l[i].y*h,Math.max(2,w/180),0,Math.PI*2);ctx.fillStyle='#b7fbff';ctx.fill();}
+}
+function update3d(world){if(!world)return;let pts=world.map(p=>new THREE.Vector3(p.x,-p.y,-p.z));pts.forEach((p,i)=>{points[i].position.copy(p);points[i].visible=true;});
+ bones.forEach(b=>group.remove(b));bones=[];
+ for(const [a,b] of connections){if(!pts[a]||!pts[b])continue;let geo=new THREE.BufferGeometry().setFromPoints([pts[a],pts[b]]);let line=new THREE.Line(geo,lineMat);group.add(line);bones.push(line);}
+ group.scale.setScalar(1.45);group.rotation.y=0;
+}
+function setVal(id,v){$(id).textContent=v==null?'—°':v+'°';}
+function analyze(l,world){const s=selectedSide==='left'?[11,13,15,23,25,27]:[12,14,16,24,26,28];const [sh,el,wr,hip,knee,ank]=s;
+ const e=landmarkAngle(world,sh,el,wr), shA=landmarkAngle(world,el,sh,hip), h=landmarkAngle(world,sh,hip,knee), k=landmarkAngle(world,hip,knee,ank);
+ setVal('elbow',e);setVal('shoulder',shA);setVal('hip',h);setVal('knee',k);
+ let vis=[sh,el,wr,hip,knee,ank].map(i=>l[i]?.visibility??0).reduce((a,b)=>a+b,0)/6;$('confidence').textContent=Math.round(vis*100)+'%';
+ const ex=$('exercise').value;let phase='Tracking',note='Pose landmarks detected. Angles are estimates from the tracked 3D pose.';
+ if(ex==='squat'&&k!=null){phase=k<115?'Lowered':'Standing';if(k<110&&lastSquatState==='up'){lastSquatState='down';}if(k>155&&lastSquatState==='down'){reps++;lastSquatState='up';$('reps').textContent=reps;}note='Squat phase is estimated from the selected knee angle. Side-on camera view is recommended.';}
+ if(ex==='curl'&&e!=null){phase=e<65?'Flexed':'Extended';if(e<65)lastCurlState='up';if(e>145&&lastCurlState==='up'){reps++;lastCurlState='down';$('reps').textContent=reps;}note='Curl phase is estimated from elbow angle. Keep the upper arm visible to the camera.';}
+ if(ex==='pushup'&&e!=null){phase=e<100?'Bent':'Extended';note='Push-up phase is approximated from elbow angle; camera perspective can affect the estimate.';}
+ if(ex==='lunge'&&k!=null){phase=k<115?'Lowered':'Standing';note='Lunge phase is approximated from the selected knee angle.';}
+ $('phase').textContent=phase;$('movementNote').textContent=note;
+}
+async function start(){try{$('permission').textContent='Loading pose model…';$('startCam').disabled=true;
+ const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+ landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.55,minPosePresenceConfidence:.55,minTrackingConfidence:.55});
+ stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});
+ video.srcObject=stream;await video.play();running=true;$('stopCam').disabled=false;$('engineStatus').textContent='● CAMERA TRACKING ACTIVE';$('engineStatus').className='status good';$('permission').textContent='Camera active. Your browser is processing frames locally.';$('liveStatus').textContent='Live tracking started.';requestAnimationFrame(loop);
+ }catch(err){$('startCam').disabled=false;$('permission').textContent='Could not start: '+err.message+'. Use HTTPS, allow camera permission, and check internet access.';$('liveStatus').textContent='Camera/model startup failed.';console.error(err);}}
+function loop(){if(!running)return;if(video.readyState>=2&&video.currentTime!==lastVideoTime){lastVideoTime=video.currentTime;try{const res=landmarker.detectForVideo(video,performance.now());if(res.landmarks?.length){let l=res.landmarks[0],world=res.worldLandmarks?.[0];drawPose(l);if(world){update3d(world);analyze(l,world);}$('liveStatus').textContent='Tracking body landmarks · '+new Date().toLocaleTimeString();}else{ctx.clearRect(0,0,canvas.width,canvas.height);$('liveStatus').textContent='No full-body pose detected. Move back and keep your body visible.';$('confidence').textContent='0%';}}catch(e){console.error(e);$('liveStatus').textContent='Tracking frame error: '+e.message;}}requestAnimationFrame(loop);}
+function stop(){running=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;if(landmarker){landmarker.close();landmarker=null;}ctx.clearRect(0,0,canvas.width,canvas.height);$('startCam').disabled=false;$('stopCam').disabled=true;$('engineStatus').textContent='● READY — CAMERA OFF';$('permission').textContent='Camera stopped.';$('liveStatus').textContent='Camera stopped.';}
+$('startCam').onclick=start;$('stopCam').onclick=stop;
+$('holoBtn').onclick=()=>{holo=!holo;$('holoBtn').textContent='✧ Hologram: '+(holo?'ON':'OFF');lineMat.opacity=holo?.95:.55;pointMat.color.set(holo?0x55e6ff:0xe6f4fa);points.forEach(p=>p.material.color.set(holo?0x55e6ff:0xe6f4fa));};
+$('mirrorBtn').onclick=()=>{mirror=!mirror;video.style.transform=canvas.style.transform=mirror?'scaleX(-1)':'none';$('mirrorBtn').textContent='Mirror camera: '+(mirror?'ON':'OFF');};
+document.querySelectorAll('[data-joint]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-joint]').forEach(x=>x.classList.remove('active'));b.classList.add('active');selectedSide=b.dataset.joint==='right'?'right':'left';});
+document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-panel]').forEach(x=>x.classList.remove('active'));b.classList.add('active');panel=b.dataset.panel;$('camBox').style.display=panel==='three'?'none':'block';$('threeBox').style.display=panel==='camera'?'none':'block';});
+$('resetBtn').onclick=()=>{reps=0;lastSquatState='up';lastCurlState='down';$('reps').textContent='0';};
+function render(){requestAnimationFrame(render);renderer.render(scene,camera);}render();
+window.addEventListener('beforeunload',stop);
+</script>
+</body></html>
